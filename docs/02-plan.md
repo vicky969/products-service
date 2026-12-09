@@ -101,6 +101,12 @@ AGENTS.md                    AI rules (Codex reads this); CLAUDE.md points to it
 ### D-14 Logging and 500s
 - **Why:** Nest's built-in `Logger`. Unexpected errors return a generic 500 and are logged with detail on the server only, so no database details leak.
 
+### D-15 Optional image URL stored with the product
+- **Choice:** `imageUrl` is a nullable `VARCHAR(2048)`. Creation accepts an optional, trimmed, absolute HTTP(S) URL; all product responses return its string value or `null`. It is not mutable in v1.
+- **Why:** nullable preserves compatibility for existing product-creation clients and products that have no image. Restricting it to HTTP(S) makes the value directly usable by ordinary web clients without accepting relative paths or non-web schemes.
+- **Schema evolution:** `db/init.sql` defines the column for new databases. A checked-in additive SQL migration adds it to existing `ecommerce` and `ecommerce_test` tables; Sequelize synchronization remains disabled.
+- **Rejected:** making it required (breaks existing clients), storing uploaded image bytes (out of scope and unsuitable for this catalogue table), and adding an image-update endpoint (the v1 update scope remains stock-only).
+
 ## Risks
 
 | Risk | Mitigation |

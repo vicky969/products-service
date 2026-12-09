@@ -36,6 +36,15 @@ Format:
 - Decision: README documentation and examples replace the obsolete comparison instruction referencing a separate reference build.
 - Spec/plan/task changes: updated `01-spec.md`, `02-plan.md`, `03-tasks.md`, `AGENTS.md`, `README.md`, and `04-change-drills.md` to match these decisions.
 
+## 2026-11-20  Approved optional product image URL
+
+- Context: the catalogue needs an image URL stored with each product.
+- Decision: add a nullable `imageUrl` column and expose it as an optional create field. It is trimmed, must be an absolute HTTP(S) URL of at most 2,048 characters, and returns as its value or `null` on every product response. It cannot be changed through the v1 stock-only update endpoint.
+- Why: this is backward compatible for existing clients and preserves products that do not have an image, while keeping image hosting outside this small catalogue service.
+- Alternatives: a required field would break existing create requests; binary uploads require storage, size, and security design that is out of scope; an image-update endpoint exceeds the stock-only update contract.
+- Schema evolution: update `db/init.sql` for fresh databases and add an additive raw SQL migration for existing databases. Sequelize synchronization remains disabled.
+- Spec/plan/task changes: `01-spec.md` v3, `02-plan.md` D-15, and new Task 8.
+
 ## Things that went wrong (fill in as you build)
 
 Historical observations from a prior/reference build. These are not established compatibility facts; independently verify each against this workspace and its current dependency versions before relying on it:

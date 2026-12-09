@@ -15,9 +15,10 @@ export interface ProductAttributes {
   name: string;
   price: string;
   stock: number;
+  imageUrl: string | null;
 }
 
-export type ProductCreationAttributes = Optional<ProductAttributes, 'id'>;
+export type ProductCreationAttributes = Optional<ProductAttributes, 'id' | 'imageUrl'>;
 
 @Table({ tableName: 'products', timestamps: false })
 export class Product extends Model<ProductAttributes, ProductCreationAttributes> {
@@ -38,4 +39,7 @@ export class Product extends Model<ProductAttributes, ProductCreationAttributes>
 
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false })
   declare stock: number;
+
+  @Column({ type: DataType.STRING(2048), allowNull: true })
+  declare imageUrl: string | null;
 }

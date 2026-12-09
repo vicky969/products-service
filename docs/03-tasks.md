@@ -83,14 +83,24 @@ Refs: FR/NFR/AC from `01-spec.md`; D-n from `02-plan.md`.
 2. Why 204 and not 200 with a body?
 3. How would soft delete change the unique constraint?
 
-## Task 8: Review pass (keep it short)
+## Task 8: Add an optional product image URL
+**Refs:** FR-1 (AC-1.1, AC-1.7), FR-6 `imageUrl`, D-15
+**Do:** add nullable `imageUrl` to the SQL schema, an additive SQL migration for existing databases, the Sequelize model, and `CreateProductDto`. It must trim and accept only absolute HTTP(S) URLs of at most 2,048 characters. All product responses include the string or `null`; stock updates do not change it.
+**Tests first:** DTO tests for omitted, valid trimmed, non-HTTP(S), malformed, and overlength values; real-MySQL HTTP tests for create/get/list persistence, `null` when omitted, validation failure, and preservation after a stock update.
+**Done when:** the migration has been applied to `ecommerce_test`, all affected acceptance criteria pass against real MySQL, and the schema and API contract remain backward compatible for clients omitting `imageUrl`.
+**Explain back:**
+1. Why is `imageUrl` nullable rather than required?
+2. Why keep an image URL rather than store image bytes in this table?
+3. Why use a migration when `db/init.sql` is also updated?
+
+## Task 9: Review pass (keep it short)
 **Refs:** NFR-1, NFR-2, quality bar
 **Do:** ask the AI to audit the code against the spec: every AC mapped to a test (table in `DECISIONS.md`), consistent error shape, no `any`, nothing leaked. Run coverage once.
 **Explain back:**
 1. Which requirement has the weakest test coverage?
 2. What does the client see, and what is logged, on an unexpected DB error?
 
-## Task 9: README
+## Task 10: README
 **Refs:** NFR-5, NFR-6
 **Do:** README with setup (`docker compose up`, env, run, test commands), endpoint table, **real** captured requests and responses (run the app, don't invent them), design decisions, limitations and next steps.
 **Done when:** each curl example behaves exactly as written.
@@ -100,5 +110,5 @@ Refs: FR/NFR/AC from `01-spec.md`; D-n from `02-plan.md`.
 
 Swagger/OpenAPI is outside v1 scope (D-13).
 
-## Task 10: Interview rehearsal
+## Task 11: Interview rehearsal
 **Do:** without the AI, walk through the repo aloud: spec, decisions, one request end to end (pipe, controller, service, model, MySQL), and the tests. Then do at least three drills from `04-change-drills.md`.
