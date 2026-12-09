@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS ecommerce.products (
   name VARCHAR(255) NOT NULL,
   price DECIMAL(10,2) NOT NULL,
   stock INT UNSIGNED NOT NULL,
+  imageUrl VARCHAR(2048) NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_products_product_token (productToken),
   CONSTRAINT chk_products_price_nonnegative CHECK (price >= 0)

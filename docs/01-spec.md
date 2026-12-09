@@ -1,6 +1,6 @@
 ﻿# Specification: products-service
 
-Status: **v2** (19 decisions approved 2026-11-18; see `DECISIONS.md`)
+Status: **v3** (image URL change approved 2026-11-20; see `DECISIONS.md`)
 Source: Scalapay "Backend/Full Stack Software Engineer" assessment brief
 
 ## 1. Purpose
@@ -26,6 +26,7 @@ Database `ecommerce`, table `products`. The SQL script is the only schema source
 | `name` | VARCHAR(255) | NOT NULL |
 | `price` | DECIMAL(10,2) | NOT NULL, >= 0 |
 | `stock` | INT UNSIGNED | NOT NULL, **no default**, database range 0-4,294,967,295; API validation intentionally caps it at 2,147,483,647 (FR-6) |
+| `imageUrl` | VARCHAR(2048) | NULL; an optional absolute HTTP(S) product image URL |
 
 No `createdAt`/`updatedAt` columns in v1. The model sets `timestamps: false`.
 
@@ -35,14 +36,15 @@ Every acceptance criterion (AC) must be covered by an automated test.
 
 ### FR-1 Create a product
 
-`POST /products` with JSON body `{ "productToken": "SKU-1", "name": "Example", "price": "19.99", "stock": 10 }`. All four fields are required; price is a decimal string.
+`POST /products` with JSON body `{ "productToken": "SKU-1", "name": "Example", "price": "19.99", "stock": 10, "imageUrl": "https://cdn.example.com/products/sku-1.jpg" }`. The first four fields are required; `imageUrl` is optional; price is a decimal string.
 
-- **AC-1.1** Valid body: **201** with `{ id, productToken, name, price, stock }`. `price` is a **string** with two decimals, for example `"29.95"`.
+- **AC-1.1** Valid body: **201** with `{ id, productToken, name, price, stock, imageUrl }`. `price` is a **string** with two decimals, for example `"29.95"`. `imageUrl` is the supplied string, or `null` when omitted.
 - **AC-1.2** Existing `productToken` (exact, case-sensitive match): **409**, message `A product with productToken "<token>" already exists`; nothing created.
 - **AC-1.3** `sku-1` and `SKU-1` are different tokens: both can exist.
 - **AC-1.4** Invalid body (FR-6): **400** listing **all** violations.
 - **AC-1.5** Unknown properties (for example `id`): **400** (`property id should not exist`).
 - **AC-1.6** Missing `stock` (or any field): **400**. There is no default stock.
+- **AC-1.7** An invalid `imageUrl` (not an absolute HTTP(S) URL or longer than 2,048 characters) is **400**; whitespace around a valid URL is trimmed.
 
 ### FR-2 List products (paginated)
 
@@ -89,11 +91,12 @@ Every acceptance criterion (AC) must be covered by an automated test.
 | `name` | string, trimmed, not empty, max 255 |
 | `price` | decimal string matching `^(0|[1-9][0-9]{0,7})(\.[0-9]{1,2})?$`; range 0 to 99,999,999.99; reject JSON numbers and exponent notation |
 | `stock` | integer, >= 0, <= 2,147,483,647 (API limit; the MySQL `INT UNSIGNED` column supports up to 4,294,967,295) |
+| `imageUrl` | optional string, trimmed, maximum 2,048 characters, absolute `http` or `https` URL; omitted values persist and return as `null` |
 | `page` | integer >= 1 (default 1) |
 | `limit` | integer 1-100 (default 10) |
 | `:id` | integer |
 
-Whitespace is trimmed before validation, so a value that is only spaces is rejected as empty. Unknown body properties are rejected, not ignored. Price is accepted and returned as a decimal string; MySQL persists it as `DECIMAL(10,2)`. Monetary values must never be converted to JavaScript `Number` in API handling or monetary calculations. Returned prices use exactly two fractional digits.
+Whitespace is trimmed before validation, so a value that is only spaces is rejected as empty. Unknown body properties are rejected, not ignored. Price is accepted and returned as a decimal string; MySQL persists it as `DECIMAL(10,2)`. Monetary values must never be converted to JavaScript `Number` in API handling or monetary calculations. Returned prices use exactly two fractional digits. Every returned product includes `imageUrl` as a string or `null`; v1 has no endpoint to change it after creation.
 
 ## 5. Non-functional requirements
 

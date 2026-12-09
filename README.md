@@ -130,6 +130,45 @@ Captured response: `204 No Content`, with an empty body.
 
 On macOS or Linux, use `curl` in place of `curl.exe`. In PowerShell, `curl.exe` invokes the cURL executable rather than the `curl` alias.
 
+### PowerShell commands
+
+In PowerShell, use `Invoke-RestMethod` instead of `curl.exe`. Start the API in one terminal with `npm run start:dev`, then run these commands in a second terminal. Run the create command first: it generates a unique product token and saves the returned product, including its ID, in `$product`.
+
+Create:
+
+```powershell
+$token = "sample-$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+$body = @{ productToken = $token; name = 'Portfolio Example'; price = '24.90'; stock = 8 } | ConvertTo-Json -Compress
+$product = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/products' -ContentType 'application/json' -Body $body
+$product
+```
+
+Retrieve the product created above:
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:3000/products/$($product.id)"
+```
+
+List products:
+
+```powershell
+Invoke-RestMethod -Uri 'http://127.0.0.1:3000/products?page=1&limit=10'
+```
+
+Set the created product's stock to `6`:
+
+```powershell
+Invoke-RestMethod -Method Patch -Uri "http://127.0.0.1:3000/products/$($product.id)/stock" -ContentType 'application/json' -Body '{"stock":6}'
+```
+
+Delete the created product:
+
+```powershell
+Invoke-RestMethod -Method Delete -Uri "http://127.0.0.1:3000/products/$($product.id)"
+```
+
+Create, retrieve, list, and stock update print response objects. Delete intentionally prints no body because a successful delete returns `204 No Content`.
+
 ## Architecture and decisions
 
 - `AppModule` loads environment configuration and creates the Sequelize connection. `ProductsModule` groups the product controller, service, model, and DTOs.

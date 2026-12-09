@@ -15,6 +15,7 @@ interface ProductResponse {
   name: string;
   price: string;
   stock: number;
+  imageUrl: string | null;
 }
 
 interface ValidationErrorResponse {
@@ -49,12 +50,14 @@ describe('Products API - product operations', () => {
         name: expectedProduct.name,
         price: expectedProduct.price,
         stock: expectedProduct.stock,
+        imageUrl: expectedProduct.imageUrl,
       });
       expect(typeof product.id).toBe('number');
       expect(typeof product.productToken).toBe('string');
       expect(typeof product.name).toBe('string');
       expect(typeof product.price).toBe('string');
       expect(typeof product.stock).toBe('number');
+      expect(product.imageUrl === null || typeof product.imageUrl === 'string').toBe(true);
     });
   }
 
@@ -89,7 +92,55 @@ describe('Products API - product operations', () => {
     expect(product).toMatchObject({ productToken, name: 'Example', price: '29.95', stock: 10 });
     expect(typeof product.price).toBe('string');
     expect(product.id).toEqual(expect.any(Number));
+    expect(product.imageUrl).toBeNull();
   });
+
+  it('persists and returns a trimmed image URL on create, get, and list', async () => {
+    const productToken = `task8-image-url-${Date.now()}`;
+    const imageUrl = 'https://cdn.example.com/products/task8-image-url.jpg';
+    createdTokens.push(productToken);
+
+    const createResponse = await request(app?.getHttpServer())
+      .post('/products')
+      .send({
+        productToken,
+        name: 'Image product',
+        price: '19.99',
+        stock: 10,
+        imageUrl: ` ${imageUrl} `,
+      })
+      .expect(201);
+    const created = createResponse.body as ProductResponse;
+
+    expect(created.imageUrl).toBe(imageUrl);
+
+    const getResponse = await request(app?.getHttpServer()).get(`/products/${created.id}`).expect(200);
+    expect((getResponse.body as ProductResponse).imageUrl).toBe(imageUrl);
+
+    const listResponse = await request(app?.getHttpServer()).get('/products').expect(200);
+    const listed = (listResponse.body as ProductListResponse).data.find(
+      (product) => product.id === created.id,
+    );
+    expect(listed?.imageUrl).toBe(imageUrl);
+  });
+
+  it.each(['ftp://cdn.example.com/product.jpg', '/products/product.jpg', 'not a URL'])
+    ('rejects an invalid imageUrl of %s', async (imageUrl) => {
+      const response = await request(app?.getHttpServer())
+        .post('/products')
+        .send({
+          productToken: `task8-invalid-image-${Date.now()}`,
+          name: 'Invalid image',
+          price: '1.00',
+          stock: 1,
+          imageUrl,
+        })
+        .expect(400);
+
+      expect((response.body as ValidationErrorResponse).message).toEqual(
+        expect.arrayContaining([expect.stringContaining('imageUrl')]),
+      );
+    });
 
   it('returns a conflict for an exact duplicate product token', async () => {
     const productToken = `task3-duplicate-${Date.now()}`;

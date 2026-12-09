@@ -105,6 +105,47 @@ describe('Request validation', () => {
     );
   });
 
+  it('accepts an omitted imageUrl', async () => {
+    await expect(
+      validationErrors(CreateProductDto, {
+        productToken: 'sku-1',
+        name: 'Example',
+        price: '19.99',
+        stock: 1,
+      }),
+    ).resolves.toHaveLength(0);
+  });
+
+  it('trims and accepts an absolute HTTPS imageUrl', async () => {
+    const product = plainToInstance(CreateProductDto, {
+      productToken: 'sku-1',
+      name: 'Example',
+      price: '19.99',
+      stock: 1,
+      imageUrl: ' https://cdn.example.com/products/sku-1.jpg ',
+    });
+
+    expect(product.imageUrl).toBe('https://cdn.example.com/products/sku-1.jpg');
+    expect(await validate(product)).toHaveLength(0);
+  });
+
+  it.each([
+    ['FTP URL', 'ftp://cdn.example.com/sku-1.jpg'],
+    ['relative path', '/products/sku-1.jpg'],
+    ['malformed URL', 'not a URL'],
+    ['overlength URL', `https://cdn.example.com/${'a'.repeat(2025)}`],
+  ])('rejects an imageUrl that is a %s', async (_caseName, imageUrl) => {
+    await expect(
+      validationErrors(CreateProductDto, {
+        productToken: 'sku-1',
+        name: 'Example',
+        price: '19.99',
+        stock: 1,
+        imageUrl,
+      }),
+    ).resolves.not.toHaveLength(0);
+  });
+
   it.each([0, 10, 2147483647])('accepts integer stock %i', async (stock) => {
     await expect(validationErrors(UpdateStockDto, { stock })).resolves.toHaveLength(0);
   });

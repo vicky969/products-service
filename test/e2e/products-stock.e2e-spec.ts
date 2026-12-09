@@ -12,6 +12,7 @@ interface ProductResponse {
   name: string;
   price: string;
   stock: number;
+  imageUrl: string | null;
 }
 
 describe('Products API - stock update', () => {
@@ -59,7 +60,26 @@ describe('Products API - stock update', () => {
       name: 'Stock example',
       price: '15.25',
       stock: 3,
+      imageUrl: null,
     });
+  });
+
+  it('preserves imageUrl when updating stock', async () => {
+    const productToken = `stock-image-${Date.now()}`;
+    const imageUrl = 'https://cdn.example.com/products/stock-image.jpg';
+    createdTokens.push(productToken);
+    const createResponse = await request(app?.getHttpServer())
+      .post('/products')
+      .send({ productToken, name: 'Image stock example', price: '2.00', stock: 1, imageUrl })
+      .expect(201);
+    const createdProduct = createResponse.body as ProductResponse;
+
+    const response = await request(app?.getHttpServer())
+      .patch(`/products/${createdProduct.id}/stock`)
+      .send({ stock: 3 })
+      .expect(200);
+
+    expect((response.body as ProductResponse).imageUrl).toBe(imageUrl);
   });
 
   it('allows stock to be set to zero', async () => {
