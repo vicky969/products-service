@@ -182,3 +182,8 @@ Historical observations from a prior/reference build. These are not established 
 - Decision (SEC-3): accept 1–128 ASCII letters, digits, hyphens and underscores; otherwise generate a UUID with Node crypto. The bounded allowlist reduces log-injection risk; response-local storage makes the ID available to later logging without changing JSON bodies.
 - Tests: unit cases cover valid boundary, missing, malformed and oversized values. Guarded HTTP cases cover propagation and representative success and error paths; HTTP verification remains outstanding because MySQL refused connections and Docker's engine was unavailable.
 - Verification: `npm.cmd run build` passed; `npm.cmd test -- --coverage` passed (4 suites, 61 tests; overall 83.83% statements, 83.33% branches, 77.77% functions, 82.41% lines). `E2E_DB_NAME=ecommerce_test npm run test:e2e` failed with connection refused on 127.0.0.1:3307. No database was altered deliberately.
+
+## 2026-12-09  Image URL regression and S2 verification
+
+- AC-1.1 and FR-6: Sequelize now initializes an omitted nullable `imageUrl` to `null`, ensuring the create response includes the field. This does not change the SQL schema. The MySQL schema test now checks the approved nullable `VARCHAR(2048)` column.
+- Verification: `npm.cmd run build` passed; `npm.cmd test -- --coverage` passed (4 suites, 61 tests; 83.83% statements, 83.33% branches, 77.77% functions, 82.41% lines). The guarded `npm.cmd run test:e2e` with `E2E_DB_NAME=ecommerce_test` passed against MySQL (5 suites, 48 tests), including SEC-3 HTTP checks. The additive image URL migration was applied only to `ecommerce_test` before the run.

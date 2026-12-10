@@ -40,6 +40,6 @@ export class Product extends Model<ProductAttributes, ProductCreationAttributes>
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false })
   declare stock: number;
 
-  @Column({ type: DataType.STRING(2048), allowNull: true })
+  @Column({ type: DataType.STRING(2048), allowNull: true, defaultValue: null })
   declare imageUrl: string | null;
 }
