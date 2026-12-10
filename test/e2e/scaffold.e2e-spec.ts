@@ -43,13 +43,15 @@ describe('MySQL product model and connection', () => {
     const columns = await sequelize.getQueryInterface().describeTable('products');
 
     expect(Object.keys(columns).sort()).toEqual(
-      ['id', 'productToken', 'name', 'price', 'stock'].sort(),
+      ['id', 'productToken', 'name', 'price', 'stock', 'imageUrl'].sort(),
     );
     expect(columns.id.type).toMatch(/unsigned/i);
     expect(columns.productToken.type).toMatch(/varchar\(64\)/i);
     expect(columns.name.type).toMatch(/varchar\(255\)/i);
     expect(columns.price.type).toMatch(/decimal\(10,2\)/i);
     expect(columns.stock.type).toMatch(/unsigned/i);
+    expect(columns.imageUrl.type).toMatch(/varchar\(2048\)/i);
+    expect(columns.imageUrl.allowNull).toBe(true);
   });
 
   it('uses case-sensitive productToken uniqueness in MySQL', async () => {

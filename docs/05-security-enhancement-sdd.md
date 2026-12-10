@@ -4,7 +4,7 @@ Status: **Proposed - implementation requires approval**
 Scope: HTTP hardening, request correlation, safe operational logging, and security regression coverage.  
 Relationship to v1: This document supplements, but does not replace, `01-spec.md`, `02-plan.md`, `03-tasks.md`, `00-constitution.md`, or approved entries in `DECISIONS.md`.
 
-Implementation status: S1 and S2 are implemented; S2 HTTP integration verification remains outstanding because MySQL was unavailable. S3 and S4 remain proposed.
+Implementation status: S1 and S2 are implemented and verified with guarded MySQL HTTP tests. S3 and S4 remain proposed.
 
 ## 1. Purpose and boundaries
 
@@ -235,4 +235,4 @@ The enhancement is complete only when S1 through S4 have been individually appro
 ### 2026-12-09 - S2 request correlation IDs
 
 - Accept 1–128 ASCII letters, digits, hyphens and underscores in `X-Request-ID`; replace missing or invalid values with a Node-generated UUID. Return the resolved ID in the response header and retain it in response-local context for later logging.
-- Unit tests pass; guarded HTTP tests were added but could not be verified because MySQL and the Docker engine were unavailable. S3 logging remains separate.
+- Unit and guarded MySQL HTTP tests pass. S3 logging remains separate.
