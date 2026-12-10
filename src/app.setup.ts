@@ -2,8 +2,10 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppExceptionFilter } from './app-exception.filter';
+import { requestIdMiddleware } from './request-id';
 
 export function configureApp(app: INestApplication): void {
+  app.use(requestIdMiddleware);
   app.use(
     helmet({
       contentSecurityPolicy: {

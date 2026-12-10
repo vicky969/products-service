@@ -180,6 +180,8 @@ Create, retrieve, list, and stock update print response objects. Delete intentio
 
 ## Scope and possible next steps
 
+Each response includes an `X-Request-ID` for tracing. A supplied ID is retained if it consists of 1–128 ASCII letters, digits, hyphens or underscores; otherwise the service generates a UUID. The ID is tracing metadata, not authentication.
+
 The v1 API implements create, retrieve, paginated list, stock update, and hard delete. Authentication, search/filtering, name or price updates, soft delete, and Swagger/OpenAPI are out of scope; Swagger is explicitly deferred by D-13.
 
 Potential follow-ups, if requirements expand, include authentication before production exposure, database migrations as the schema evolves, and keyset pagination for very large catalogs. Stock updates currently use read-then-write behavior, so concurrent updates are last-write-wins; an order workflow would need an atomic conditional stock update or another concurrency strategy.

@@ -11,6 +11,7 @@ describe('HTTP security headers', () => {
   let app: INestApplication | undefined;
 
   function expectSecurityHeaders(response: Response): void {
+    expect(response.headers['x-request-id']).toMatch(/^[A-Za-z0-9_-]{1,128}$/);
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('DENY');
     expect(response.headers['referrer-policy']).toBe('no-referrer');
@@ -26,6 +27,23 @@ describe('HTTP security headers', () => {
     expect(response.headers['x-powered-by']).toBeUndefined();
     expect(response.headers['strict-transport-security']).toBeUndefined();
   }
+
+  it('preserves a valid client request ID without changing the body', async () => {
+    const response = await request(app?.getHttpServer())
+      .get('/products')
+      .set('X-Request-ID', 'client_123-ABC')
+      .expect(200);
+    expect(response.headers['x-request-id']).toBe('client_123-ABC');
+    expect(response.body).not.toHaveProperty('requestId');
+  });
+
+  it('replaces an invalid client request ID', async () => {
+    const response = await request(app?.getHttpServer())
+      .get('/products')
+      .set('X-Request-ID', 'bad value')
+      .expect(200);
+    expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });

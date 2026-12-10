@@ -176,3 +176,9 @@ Historical observations from a prior/reference build. These are not established 
 - Decision: use direct `helmet@8.3.0` middleware in shared `configureApp()` rather than add `@nestjs/helmet`. The application already uses Nest's Express adapter, so direct official middleware is sufficient and avoids an unnecessary wrapper dependency.
 - Decision: apply a restrictive JSON-API CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a restrictive `Permissions-Policy`; leave HSTS disabled for local HTTP development. Production HSTS requires a separately verified HTTPS/proxy deployment decision.
 - Test coverage: guarded MySQL HTTP tests cover the headers and unchanged contracts for 200, validation 400, 404, and generic 500 responses. S2 correlation IDs, S3 structured/redacted logging, S4 consolidation, and JWT authentication remain out of scope for this task.
+
+## 2026-12-09  Security enhancement S2 request IDs
+
+- Decision (SEC-3): accept 1–128 ASCII letters, digits, hyphens and underscores; otherwise generate a UUID with Node crypto. The bounded allowlist reduces log-injection risk; response-local storage makes the ID available to later logging without changing JSON bodies.
+- Tests: unit cases cover valid boundary, missing, malformed and oversized values. Guarded HTTP cases cover propagation and representative success and error paths; HTTP verification remains outstanding because MySQL refused connections and Docker's engine was unavailable.
+- Verification: `npm.cmd run build` passed; `npm.cmd test -- --coverage` passed (4 suites, 61 tests; overall 83.83% statements, 83.33% branches, 77.77% functions, 82.41% lines). `E2E_DB_NAME=ecommerce_test npm run test:e2e` failed with connection refused on 127.0.0.1:3307. No database was altered deliberately.
