@@ -66,7 +66,7 @@ All routes are prefixed with `/products`. Prices are decimal strings with two fr
 | `PATCH` | `/products/:id/stock` | Set a product's stock quantity | `200`, `400`, `404` |
 | `DELETE` | `/products/:id` | Permanently delete a product | `204`, `400`, `404` |
 
-Validation errors use Nest's standard response and include all validation messages. Unexpected failures return a generic `500` response; technical details are logged server-side.
+Validation errors use Nest's standard response and include all validation messages. Unexpected failures return a generic `500` response; logs contain a safe error category and request ID rather than raw error details.
 
 ### Captured request and response examples
 
@@ -176,7 +176,7 @@ Create, retrieve, list, and stock update print response objects. Delete intentio
 - The SQL initialization script is the schema source; Sequelize synchronization is disabled. MySQL stores prices as `DECIMAL(10,2)`, while the TypeScript model and API preserve them as strings. A binary collation enforces case-sensitive product-token uniqueness.
 - Product creation relies on the database unique index, including for concurrent requests. Stock updates set an absolute quantity and update only the stock column. Listing uses bounded offset pagination and stable ascending-ID order. Deletion is a hard delete.
 - Unit tests use a mocked model and DTO validation. HTTP integration tests use the Compose MySQL test database; a fail-closed guard prevents them from selecting another database.
-- Nest's standard exception shape is returned for known errors. Unexpected errors receive a generic 500 response, and their details go to the server logger.
+- Nest's standard exception shape is returned for known errors. Unexpected errors receive a generic 500 response and a correlated, allowlisted error log. Completion logs include request ID, method, safe path, status, and duration; bodies, query strings, credentials, raw errors, and stacks are excluded. Unrecognised paths are logged as `[unmatched]`.
 
 ## Scope and possible next steps
 

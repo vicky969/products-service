@@ -4,7 +4,7 @@ Status: **Proposed - implementation requires approval**
 Scope: HTTP hardening, request correlation, safe operational logging, and security regression coverage.  
 Relationship to v1: This document supplements, but does not replace, `01-spec.md`, `02-plan.md`, `03-tasks.md`, `00-constitution.md`, or approved entries in `DECISIONS.md`.
 
-Implementation status: S1 and S2 are implemented and verified with guarded MySQL HTTP tests. S3 and S4 remain proposed.
+Implementation status: S1 through S3 are implemented and verified with guarded MySQL HTTP tests. S4 remains proposed.
 
 ## 1. Purpose and boundaries
 
@@ -44,9 +44,7 @@ Product names remain plain text. Any consuming UI must render them as text or ap
 
 ### 2.4 Exceptions and logging
 
-Unexpected exceptions already produce the required generic 500 response, without SQL or stack details in the client response. The exception filter currently passes raw exception messages and stacks to the server logger. There is no request correlation ID and no structured, redacted request-completion logging.
-
-This creates an operational gap: server logs can contain vendor/database details or user-derived values, and related events cannot be reliably traced across systems.
+Unexpected exceptions produce the required generic 500 response. S3 replaces raw error messages and stacks in application logs with a correlated, allowlisted error category and adds request-completion records.
 
 ### 2.5 Authentication and authorisation
 
@@ -235,4 +233,10 @@ The enhancement is complete only when S1 through S4 have been individually appro
 ### 2026-12-09 - S2 request correlation IDs
 
 - Accept 1–128 ASCII letters, digits, hyphens and underscores in `X-Request-ID`; replace missing or invalid values with a Node-generated UUID. Return the resolved ID in the response header and retain it in response-local context for later logging.
-- Unit and guarded MySQL HTTP tests pass. S3 logging remains separate.
+- Unit and guarded MySQL HTTP tests pass.
+
+### 2026-12-10 - S3 structured logging
+
+- Completion records contain request ID, method, safe path, status and duration. Known product paths with numeric IDs are retained; other paths are logged as `[unmatched]` to prevent caller-controlled path content leaking into logs. Other methods are labelled `OTHER`.
+- Unexpected errors log only the request ID and fixed `unexpected_error` category. Bodies, query strings, headers, raw exception messages, SQL and stacks are excluded. The existing generic 500 response is unchanged.
+- Unit tests and guarded real-MySQL HTTP tests pass; S4 remains separate.

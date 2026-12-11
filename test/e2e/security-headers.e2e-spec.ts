@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import { INestApplication } from '@nestjs/common';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
+import { INestApplication, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import request, { Response } from 'supertest';
 import { AppModule } from '../../src/app.module';
@@ -43,6 +43,27 @@ describe('HTTP security headers', () => {
       .set('X-Request-ID', 'bad value')
       .expect(200);
     expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('logs a completed request without sensitive headers, body or query values', async () => {
+    const log = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    try {
+      await request(app?.getHttpServer()).post('/products?token=query-secret')
+        .set('X-Request-ID', 'request-test')
+        .set('Authorization', 'Bearer header-secret')
+        .set('Cookie', 'session=cookie-secret')
+        .send({ credentials: { password: 'body-secret' } }).expect(400);
+      expect(log).toHaveBeenCalledWith(expect.objectContaining({
+        requestId: 'request-test', method: 'POST', path: '/products', status: 400,
+        durationMs: expect.any(Number),
+      }));
+      const records = JSON.stringify(log.mock.calls);
+      for (const sensitive of ['query-secret', 'header-secret', 'cookie-secret', 'body-secret']) {
+        expect(records).not.toContain(sensitive);
+      }
+    } finally {
+      log.mockRestore();
+    }
   });
 
   beforeAll(async () => {
