@@ -95,6 +95,20 @@ describe('Products API - product operations', () => {
     expect(product.imageUrl).toBeNull();
   });
 
+  it('returns an HTML-like product name unchanged as JSON (SEC-6)', async () => {
+    const productToken = `sec6-text-${Date.now()}`;
+    const name = '<script>alert(1)</script>';
+    createdTokens.push(productToken);
+    const created = await request(app?.getHttpServer())
+      .post('/products').send({ productToken, name, price: '1.00', stock: 1 }).expect(201);
+    expect(created.headers['content-type']).toMatch(/^application\/json/);
+    expect((created.body as ProductResponse).name).toBe(name);
+    const retrieved = await request(app?.getHttpServer())
+      .get(`/products/${(created.body as ProductResponse).id}`).expect(200);
+    expect(retrieved.headers['content-type']).toMatch(/^application\/json/);
+    expect((retrieved.body as ProductResponse).name).toBe(name);
+  });
+
   it('persists and returns a trimmed image URL on create, get, and list', async () => {
     const productToken = `task8-image-url-${Date.now()}`;
     const imageUrl = 'https://cdn.example.com/products/task8-image-url.jpg';

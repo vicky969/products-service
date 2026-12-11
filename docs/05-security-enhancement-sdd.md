@@ -4,7 +4,7 @@ Status: **Proposed - implementation requires approval**
 Scope: HTTP hardening, request correlation, safe operational logging, and security regression coverage.  
 Relationship to v1: This document supplements, but does not replace, `01-spec.md`, `02-plan.md`, `03-tasks.md`, `00-constitution.md`, or approved entries in `DECISIONS.md`.
 
-Implementation status: S1 through S3 are implemented and verified with guarded MySQL HTTP tests. S4 remains proposed.
+Implementation status: S1 through S4 are implemented; verification results are recorded in `DECISIONS.md`.
 
 ## 1. Purpose and boundaries
 
@@ -32,7 +32,7 @@ No SQL-injection remediation code is planned. Future changes must retain structu
 
 ### 2.2 HTTP headers
 
-The current bootstrap registers validation and exception handling but does not configure Helmet or an equivalent HTTP-header policy. Responses therefore lack an explicit, consistently tested security-header baseline.
+Shared setup configures Helmet and a Permissions-Policy header. HSTS is disabled pending verification of HTTPS and proxy configuration.
 
 ### 2.3 Input handling and XSS boundary
 
@@ -240,3 +240,8 @@ The enhancement is complete only when S1 through S4 have been individually appro
 - Completion records contain request ID, method, safe path, status and duration. Known product paths with numeric IDs are retained; other paths are logged as `[unmatched]` to prevent caller-controlled path content leaking into logs. Other methods are labelled `OTHER`.
 - Unexpected errors log only the request ID and fixed `unexpected_error` category. Bodies, query strings, headers, raw exception messages, SQL and stacks are excluded. The existing generic 500 response is unchanged.
 - Unit tests and guarded real-MySQL HTTP tests pass; S4 remains separate.
+
+### S4 security regression and documentation
+
+- Added a production source review guard for common raw-query and SQL literal calls and a JSON/plain-text product name regression. The guard is a review aid, not a complete detector of SQL injection or aliases.
+- SEC-1 through SEC-7 evidence and verification are recorded in `DECISIONS.md`. SEC-7's deployment prohibition remains an operational boundary, not a guarantee enforced by tests.

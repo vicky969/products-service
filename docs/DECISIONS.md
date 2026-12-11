@@ -194,3 +194,18 @@ Historical observations from a prior/reference build. These are not established 
 - Tests cover omission of sensitive headers, nested body values, query strings, SQL-like errors and raw stacks; guarded HTTP tests cover correlated records and unchanged generic 500 responses. The earlier assertion requiring raw server-side SQL details was replaced because S3 explicitly changes that logging contract.
 - Verification: `npm.cmd run build` passed; `npm.cmd test -- --coverage` passed (6 suites, 64 tests; 92.52% statements, 86.36% branches, 90% functions, 91.91% lines); guarded MySQL `npm.cmd run test:e2e` passed (5 suites, 49 tests). Coverage remains below the 95% target.
 - Follow-up verification: the SEC-5 filter unit test confirms known HTTP exceptions retain their status and response without an unexpected-error log. `npm.cmd run build` passed; `npm.cmd test -- --coverage` passed (6 suites, 65 tests; 94.39% statements, 90.9% branches, 90% functions, 93.93% lines); `E2E_DB_NAME=ecommerce_test npm.cmd run test:e2e` passed against MySQL (5 suites, 49 tests). The workflow's 95% target for each metric remains unmet overall; S3's acceptance criteria do not specify a numerical threshold.
+
+## S4 security regression evidence
+
+| Requirement | Evidence and limits |
+| --- | --- |
+| SEC-1 | `test/unit/sql-guard.spec.ts` checks production source for direct calls named `query`, `queryRaw`, or `literal`, including literal computed properties. `test/unit/products.service.spec.ts` checks structured model operations. The guard cannot resolve aliases or dynamic property names; review remains necessary. |
+| SEC-2 | `test/e2e/security-headers.e2e-spec.ts` checks headers and response contracts on 200, 400, 404 and 500 paths. |
+| SEC-3 | `test/unit/request-id.spec.ts` checks valid, missing, invalid and oversized IDs; `test/e2e/security-headers.e2e-spec.ts` checks propagation and representative response paths. |
+| SEC-4 | `test/unit/request-logging.spec.ts` and `test/unit/app-exception-filter.spec.ts` check allowlisted records and redaction; the security-header and products E2E suites check correlated request and error records. |
+| SEC-5 | `test/unit/app-exception-filter.spec.ts` and `test/e2e/products.e2e-spec.ts` check the generic 500 and absence of SQL details. |
+| SEC-6 | `test/unit/validation-foundation.spec.ts` and product E2E suites check validation; `test/e2e/products.e2e-spec.ts` checks HTML-like names remain unchanged in JSON. Consumer rendering is a documented responsibility. |
+| SEC-7 | Source and dependency review confirms no authentication or authorisation implementation; README and this SDD state the public-exposure prohibition. This is an operational and review control, not an automated proof of deployment isolation. |
+
+- Decision: use the existing TypeScript parser for the SEC-1 review guard, avoiding a new dependency and ignoring comments and strings. The guard flags all matching calls for review, including benign calls, and cannot detect aliased or dynamically constructed calls. A reviewed raw SQL exception requires an explicit future change to the guard and parameterisation review.
+- Verification: `npm.cmd run build` passed. `npm.cmd test -- --coverage` passed (7 suites, 68 tests; 95.16% statements, 93.54% branches, 90.9% functions, 94.73% lines, including the test guard helper). The first guarded E2E run timed out in application setup while build and coverage ran concurrently; a subsequent standalone run with `E2E_DB_NAME=ecommerce_test` passed against MySQL (5 suites, 50 tests). The 95% per-metric workflow target remains unmet for branches, functions and lines. SEC-7 deployment isolation cannot be established by repository tests.
