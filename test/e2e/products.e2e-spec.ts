@@ -274,16 +274,16 @@ describe('Products API - product operations', () => {
     const databaseDetails = 'SQL execution failed: SELECT password FROM private_table';
     const originalFindOne = productsService.findOne;
     const originalLoggerError = Logger.prototype.error;
-    const loggedErrorArguments: string[] = [];
+    const loggedErrorArguments: unknown[] = [];
     productsService.findOne = async (): Promise<Product> => {
       throw new Error(databaseDetails);
     };
     Logger.prototype.error = (message: unknown, ...optionalParams: unknown[]): void => {
-      loggedErrorArguments.push(String(message), ...optionalParams.map(String));
+      loggedErrorArguments.push(message, ...optionalParams);
     };
 
     try {
-      const response = await request(app?.getHttpServer()).get('/products/1').expect(500);
+      const response = await request(app?.getHttpServer()).get('/products/1').set('X-Request-ID', 'error-test').expect(500);
 
       expect(response.body).toEqual({
         statusCode: 500,
@@ -291,7 +291,10 @@ describe('Products API - product operations', () => {
         error: 'Internal Server Error',
       });
       expect(JSON.stringify(response.body)).not.toContain(databaseDetails);
-      expect(loggedErrorArguments.join('\n')).toContain(databaseDetails);
+      expect(JSON.stringify(loggedErrorArguments)).not.toContain(databaseDetails);
+      expect(loggedErrorArguments).toContainEqual(expect.objectContaining({
+        requestId: 'error-test', category: 'unexpected_error',
+      }));
     } finally {
       productsService.findOne = originalFindOne;
       Logger.prototype.error = originalLoggerError;

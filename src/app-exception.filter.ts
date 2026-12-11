@@ -20,7 +20,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       return;
     }
 
-    this.logUnexpectedError(exception);
+    this.logger.error({ requestId: response.locals.requestId, category: 'unexpected_error' });
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: 'Internal server error',
@@ -28,12 +28,4 @@ export class AppExceptionFilter implements ExceptionFilter {
     });
   }
 
-  private logUnexpectedError(exception: unknown): void {
-    if (exception instanceof Error) {
-      this.logger.error(exception.message, exception.stack);
-      return;
-    }
-
-    this.logger.error(String(exception));
-  }
 }

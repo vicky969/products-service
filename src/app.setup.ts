@@ -3,9 +3,11 @@ import { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppExceptionFilter } from './app-exception.filter';
 import { requestIdMiddleware } from './request-id';
+import { requestLoggingMiddleware } from './request-logging';
 
 export function configureApp(app: INestApplication): void {
   app.use(requestIdMiddleware);
+  app.use(requestLoggingMiddleware);
   app.use(
     helmet({
       contentSecurityPolicy: {

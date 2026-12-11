@@ -206,7 +206,7 @@ describe('Request validation', () => {
 
     expect(registeredFilter).toBeInstanceOf(AppExceptionFilter);
     expect(registeredPipe).toBeInstanceOf(ValidationPipe);
-    expect(registeredMiddleware).toHaveLength(3);
+    expect(registeredMiddleware).toHaveLength(4);
     expect(registeredPipe).toMatchObject({
       validatorOptions: { whitelist: true, forbidNonWhitelisted: true },
     });
