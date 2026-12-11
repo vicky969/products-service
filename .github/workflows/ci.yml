@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: ecommerce_test
+          MYSQL_USER: products_ci
+          MYSQL_PASSWORD: ci_test_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+          --health-start-period=20s
+    env:
+      E2E_DB_NAME: ecommerce_test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: products_ci
+      DB_PASSWORD: ci_test_password
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Initialise guarded test schema
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          test "$E2E_DB_NAME" = ecommerce_test
+          awk '/^CREATE TABLE IF NOT EXISTS ecommerce\.products / { copying=1; sub(/ecommerce\.products/, "ecommerce_test.products") } copying { print } copying && /ENGINE=InnoDB/ { found=1; exit } END { if (!found) exit 1 }' db/init.sql |
+            docker exec -i -e MYSQL_PWD=ci_root_password "$MYSQL_CONTAINER" mysql -u root ecommerce_test
+      - run: npm run test:e2e
