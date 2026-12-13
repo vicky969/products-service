@@ -3,7 +3,7 @@ import { ArgumentsHost, BadRequestException, Logger } from '@nestjs/common';
 import { AppExceptionFilter } from '../../src/app-exception.filter';
 
 describe('unexpected error logging', () => {
-  it('SEC-5 preserves a known HTTP exception without logging it as unexpected', () => {
+  it('preserves a known HTTP exception without logging it as unexpected (SEC-5)', () => {
     const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const json = jest.fn();
     const response = { locals: { requestId: 'known-id' }, status: jest.fn(() => ({ json })) };

@@ -180,6 +180,13 @@ Create, retrieve, list, and stock update print response objects. Delete intentio
 
 ## Scope and possible next steps
 
+### Security and deployment boundary
+
+- The API has no authentication or authorisation. Do not expose it publicly until appropriate controls are separately specified, approved, implemented and tested.
+- Shared setup rejects unknown DTO properties and applies Helmet's restrictive JSON API CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a restrictive `Permissions-Policy`; `X-Powered-By` is removed. HSTS is disabled: enable it only after verifying end-to-end HTTPS and proxy configuration.
+- Product names are plain text and are returned in JSON without HTML sanitisation. Consumers must render them as text or apply context-appropriate output encoding; never insert them into HTML with unsafe sinks.
+- Production persistence uses structured Sequelize model operations. Do not interpolate request data into SQL or use it as SQL identifiers. Any proposed raw SQL requires explicit review and parameter binding. The SEC-1 source guard flags common raw-query and literal calls for review; it is not a complete SQL injection detector.
+
 Each response includes an `X-Request-ID` for tracing. A supplied ID is retained if it consists of 1–128 ASCII letters, digits, hyphens or underscores; otherwise the service generates a UUID. The ID is tracing metadata, not authentication.
 
 The v1 API implements create, retrieve, paginated list, stock update, and hard delete. Authentication, search/filtering, name or price updates, soft delete, and Swagger/OpenAPI are out of scope; Swagger is explicitly deferred by D-13.
