@@ -54,6 +54,21 @@ npm run test:e2e
 
 The equivalent Bash command is `E2E_DB_NAME=ecommerce_test npm run test:e2e`. The test runner rejects an unset or different database name before starting Jest, then sets `DB_NAME` to `ecommerce_test` for the test process. It cannot run the HTTP tests against `ecommerce`.
 
+## Read-only catalogue
+
+Start MySQL and the Nest API as described above; the API listens on port 3000 by default. In a second terminal, install and run the Next.js catalogue:
+
+```powershell
+cd web
+Copy-Item .env.example .env.local
+npm ci
+npm run dev
+```
+
+Visit `http://localhost:3001/products`. Set `API_BASE_URL` in `web/.env.local` to the Nest API's server-reachable origin if it differs from the example. This variable is read on the server, not sent to the browser. Product lists and details are fetched without caching, so refreshing the page requests current data, including stock. The frontend is read-only and does not add authentication; the API's public-exposure warning still applies.
+
+The SQL initialization script only runs for a fresh MySQL data directory. For an existing database, follow `db/migrations/001-add-product-image-url.sql` and the project's database-change process before using the catalogue; do not delete a volume to reinitialize it.
+
 ## API
 
 All routes are prefixed with `/products`. Prices are decimal strings with two fractional digits. Create requests require `productToken`, `name`, `price`, and `stock`; unknown body properties are rejected. Product tokens are case-sensitive. List pagination defaults to page 1 and limit 10, caps the limit at 100, and sorts by ascending ID.

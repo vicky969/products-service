@@ -228,3 +228,8 @@ Historical observations from a prior/reference build. These are not established 
 
 - The fresh full online audit reported `cross-spawn` 7.0.6 as critical via `jest` → `@jest/core` → `jest-changed-files` → `execa` 5.1.1. Its `^7.0.3` range accepts the fixed 7.1.2 release, so a targeted lockfile update resolves GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f without a direct dependency or override.
 - Verification: a fresh full online audit reports 26 moderate entries, no high and no critical; it still exits 1 for remaining findings. `npm.cmd run build` passed, `npm.cmd test` passed (7 suites, 68 tests), and guarded MySQL E2E passed with `E2E_DB_NAME=ecommerce_test` (5 suites, 50 tests). The production audit gate remains at high.
+
+## Read-only Next.js catalogue
+
+- Add a separate App Router frontend under `web/`, retaining NestJS as the API. Server Components read the server-only `API_BASE_URL` and use uncached requests so refreshed pages show current stock. A 404 from the detail API maps to the product not-found UI; other failures go to an error boundary. Next.js may stream a not-found UI with HTTP 200 after response streaming begins.
+- Retain the existing required CI job IDs. Add a frontend build job and audit the frontend lockfile at the existing production high threshold. The API, authentication boundary and database schema remain unchanged.
