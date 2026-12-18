@@ -38,6 +38,23 @@ A small HTTP service for creating, retrieving, listing, updating stock, and dele
 
 MySQL's named volume persists data. Its initialization script runs only when the data directory is first created; changing `.env` later does not rotate existing MySQL passwords or rerun initialization. Do not remove the volume to apply configuration changes.
 
+## Frontend
+
+The Next.js frontend displays a product catalogue and product detail pages using the NestJS API. Start MySQL and the API as described above, then create `web/.env.local` with:
+
+```env
+API_BASE_URL=http://localhost:3000
+```
+
+From the `web` directory, install the locked dependencies and start the development server:
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open http://localhost:3001/products. The frontend uses port 3001; the API uses port 3000 by default. Keep `.env.local` local and do not commit it.
+
 ## Tests and build
 
 ```sh

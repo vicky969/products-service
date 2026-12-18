@@ -1,6 +1,6 @@
 ﻿# Decisions log
 
-Append-only. One entry whenever something is decided, changed, or goes wrong. This is your interview script.
+Append-only. One entry whenever something is decided, changed, or goes wrong.
 
 Format:
 
@@ -228,3 +228,14 @@ Historical observations from a prior/reference build. These are not established 
 
 - The fresh full online audit reported `cross-spawn` 7.0.6 as critical via `jest` → `@jest/core` → `jest-changed-files` → `execa` 5.1.1. Its `^7.0.3` range accepts the fixed 7.1.2 release, so a targeted lockfile update resolves GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f without a direct dependency or override.
 - Verification: a fresh full online audit reports 26 moderate entries, no high and no critical; it still exits 1 for remaining findings. `npm.cmd run build` passed, `npm.cmd test` passed (7 suites, 68 tests), and guarded MySQL E2E passed with `E2E_DB_NAME=ecommerce_test` (5 suites, 50 tests). The production audit gate remains at high.
+
+## 2026-12-18 Next.js catalogue increment (D-16, UI-1 to UI-5)
+
+- Decision: include a separate read-only Next.js frontend as part of the project while preserving the NestJS API and database contracts.
+- Why: provide catalogue and product-detail flows using App Router, server-side fetching and route states. A client-only app and a UI embedded in the backend are alternatives; the separate frontend keeps the API's responsibilities unchanged.
+- Status: in progress. A real detail page and error retry were manually exercised; the user reported both working. The frontend build compiled and TypeScript completed; the backend build and 68 unit tests passed in the preceding check. Frontend automated acceptance coverage, pagination links, complete verification and a fresh backend integration run remain outstanding. A Next.js workspace-root warning was observed because the repository has two lockfiles.
+- Local schema note: the existing `ecommerce.products` table was missing `imageUrl`; the user added the nullable column matching the existing migration. `ecommerce_test.products` already had it. The entire two-database migration was not rerun.
+
+## 2026-12-18 Documentation presentation
+
+- Decision: keep interview preparation in local ignored notes and focus current project documentation on requirements, implementation and verification. Historical decision entries are retained.

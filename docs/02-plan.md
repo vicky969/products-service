@@ -1,6 +1,6 @@
 ﻿# Plan
 
-How the spec will be built, and why. Alternatives are listed because interviewers probe them.
+How the spec will be built, why, and the alternatives considered.
 
 ## Architecture
 
@@ -41,6 +41,13 @@ AGENTS.md                    AI rules (Codex reads this); CLAUDE.md points to it
 ```
 
 ## Decisions
+
+### D-16 Separate Next.js catalogue frontend (UI-1 to UI-5)
+- **Choice:** keep the frontend in `web/`, separate from the NestJS API. App Router pages fetch from the API in server components using `API_BASE_URL`; dynamic routes identify products, and the URL query holds the catalogue page.
+- **Why:** a separate catalogue provides a web interface while the existing backend retains ownership of product rules, HTTP contracts and persistence.
+- **Alternatives:** a client-only React app adds browser-side data-fetching responsibilities; embedding UI behavior in NestJS would mix frontend and API concerns. Neither is selected for this increment.
+- **Verification:** add automated frontend coverage for UI-1 to UI-5, including pagination boundaries, 404, failures and retry. Retain real-MySQL isolation rules for backend integration tests. Manual browser checks supplement rather than replace automated tests.
+- **Status:** implementation in progress; pagination links, automated frontend coverage and complete verification remain outstanding. No test dependency is approved by this decision.
 
 ### D-1 HTTP REST, not a message transport
 - **Why:** the brief says endpoints, request body and http codes. A transport adds infrastructure nobody asked for.
@@ -114,5 +121,5 @@ AGENTS.md                    AI rules (Codex reads this); CLAUDE.md points to it
 | Integration tests depend on Docker | document; confirm Docker works on Day 1 (Task 1) |
 | Case-sensitivity depends on collation, not code | integration test with `sku-1` / `SKU-1` (AC-1.3) |
 | AI adds unrequested features | rules in `AGENTS.md`; non-goals in spec |
-| Human can't explain code they didn't write | explain-back questions per task |
+| Design choices are unclear to maintainers | document rationale and alternatives |
 | Dependency resolution breaks the toolchain | D-12 |

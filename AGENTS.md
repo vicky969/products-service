@@ -1,6 +1,6 @@
 ﻿# AI guardrails for products-service
 
-Read at the start of every session (Codex reads `AGENTS.md`; `CLAUDE.md` points here). The human (Vikram) owns every decision and must be able to explain every line to an interviewer.
+Read at the start of every session (Codex reads `AGENTS.md`; `CLAUDE.md` points here). The human owns every decision.
 
 ## 1. Source of truth
 
@@ -16,7 +16,7 @@ For each task in `docs/03-tasks.md`, in order:
 2. **Tests first.** Write the failing tests for the task's acceptance criteria and show them failing for the right reason.
 3. **Smallest implementation** that passes. No extra endpoints, options or abstractions.
 4. **Run everything** that applies (`npm run build`, unit tests, integration tests) and report the real output.
-5. **Explain back.** Summarise what changed and why, then list the task's explain-back questions for the human. These are non-blocking: continue to the next task, but keep the questions so the human can answer them before the interview.
+5. **Explain the result.** Summarise what changed, why, and any relevant alternatives or limitations.
 6. **Update docs** touched by the change in the same step.
 
 Never implement more than one task per turn.
@@ -43,14 +43,14 @@ Never implement more than one task per turn.
 
 ## 5. Communication
 
-- Explain as if the human must repeat it to an interviewer: what, why, and the alternative.
+- Explain what changed, why, and relevant alternatives in clear language.
 - For a real design choice, give 2 or 3 options with trade-offs and a recommendation.
 - If the spec is ambiguous, ask. Do not fill gaps with unwritten assumptions.
 - Admit mistakes plainly and log notable ones in `docs/DECISIONS.md`.
 
 ## 6. Change requests
 
-When asked to change behaviour: spec change, plan impact, tasks, tests, then code. See `docs/04-change-drills.md`. Narrate each step.
+When asked to change behaviour: spec change, plan impact, tasks, tests, then code. Narrate each step.
 
 ## 7. Definition of done (per task)
 

@@ -13,6 +13,18 @@ A backend microservice, `products-service`, that manages the product catalogue o
 
 **Non-goals (v1):** authentication, ordering, search/filtering, soft delete, caching, price/name updates, timestamps, Swagger/OpenAPI, containerising the app itself, message-queue transport.
 
+The project also includes a separate Next.js catalogue frontend (`web/`). The backend scope and HTTP contracts below remain unchanged. The frontend is read-only: product creation, stock changes and deletion through the UI are outside this increment.
+
+### Frontend requirements (catalogue increment)
+
+- **UI-1 / AC-UI-1.1:** `/products` displays product names and decimal-string prices from the paginated `GET /products` response; each product links to its detail page. An empty response is handled without an error.
+- **UI-2 / AC-UI-2.1:** `/products/:id` displays the product name, price and stock returned by `GET /products/:id`. A 404 displays a product-not-found message with a link back to the catalogue.
+- **UI-3 / AC-UI-3.1:** The catalogue reads the `page` query parameter, defaults missing or invalid values to page 1, and requests that page from the API. Previous and next links are displayed only when the API metadata indicates that page exists.
+- **UI-4 / AC-UI-4.1:** While catalogue data is loading, a loading state is available. An unexpected catalogue or detail error shows a generic message and offers a retry.
+- **UI-5 / AC-UI-5.1:** The API base URL is supplied through server-side configuration; local environment files are not committed.
+
+Each frontend acceptance criterion requires automated coverage. Manual checks are not a substitute for that coverage.
+
 The brief says "microservice" but also "endpoints" and "http codes", so v1 is **HTTP REST** (plan D-1).
 
 ## 3. Data model
